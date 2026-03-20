@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Revenue Architecture Web App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Revenue Architecture Dashboard</p>
+        <h1>売上構造設計と改善モデル</h1>
+        <p class="lead">
+          CVR・CAC・LTV を起点に、Revenue Funnel を可視化する Flask Web App
+        </p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel form-panel">
+        <h2>Input</h2>
+        <form method="post" class="grid-form">
+          <div>
+            <label>Traffic</label>
+            <input name="traffic" type="number" step="any" value="{{ form.traffic }}" />
+          </div>
+          <div>
+            <label>Lead</label>
+            <input name="lead" type="number" step="any" value="{{ form.lead }}" />
+          </div>
+          <div>
+            <label>MQL</label>
+            <input name="mql" type="number" step="any" value="{{ form.mql }}" />
+          </div>
+          <div>
+            <label>SQL</label>
+            <input name="sql" type="number" step="any" value="{{ form.sql }}" />
+          </div>
+          <div>
+            <label>Opportunity</label>
+            <input name="opportunity" type="number" step="any" value="{{ form.opportunity }}" />
+          </div>
+          <div>
+            <label>Customer</label>
+            <input name="customer" type="number" step="any" value="{{ form.customer }}" />
+          </div>
+          <div>
+            <label>単価</label>
+            <input name="unit_price" type="number" step="any" value="{{ form.unit_price }}" />
+          </div>
+          <div>
+            <label>広告費</label>
+            <input name="ad_cost" type="number" step="any" value="{{ form.ad_cost }}" />
+          </div>
+          <div>
+            <label>LTV</label>
+            <input name="ltv" type="number" step="any" value="{{ form.ltv }}" />
+          </div>
+
+          <div class="full">
+            <h3>Before / After</h3>
+          </div>
+          <div>
+            <label>Before CVR</label>
+            <input name="before_cvr" type="number" step="0.0001" value="{{ form.before_cvr }}" />
+          </div>
+          <div>
+            <label>After CVR</label>
+            <input name="after_cvr" type="number" step="0.0001" value="{{ form.after_cvr }}" />
+          </div>
+          <div>
+            <label>Before CAC</label>
+            <input name="before_cac" type="number" step="any" value="{{ form.before_cac }}" />
+          </div>
+          <div>
+            <label>After CAC</label>
+            <input name="after_cac" type="number" step="any" value="{{ form.after_cac }}" />
+          </div>
+          <div>
+            <label>Before LTV</label>
+            <input name="before_ltv" type="number" step="any" value="{{ form.before_ltv }}" />
+          </div>
+          <div>
+            <label>After LTV</label>
+            <input name="after_ltv" type="number" step="any" value="{{ form.after_ltv }}" />
+          </div>
+
+          <div class="full actions">
+            <button type="submit">Update Dashboard</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="content">
+        <section class="metrics-grid">
+          <article class="metric-card">
+            <span>Revenue</span>
+            <strong>{{ metrics.revenue|currency }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>CVR</span>
+            <strong>{{ metrics.cvr|pct }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>CAC</span>
+            <strong>{{ metrics.cac|currency }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>LTV</span>
+            <strong>{{ form.ltv|currency }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>LTV / CAC</span>
+            <strong>{{ metrics.ltv_cac|xratio }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>ROAS</span>
+            <strong>{{ metrics.roas|pct }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>ROI</span>
+            <strong>{{ metrics.roi|pct }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>粗利</span>
+            <strong>{{ metrics.gross_profit|currency }}</strong>
+          </article>
+        </section>
+
+        <section class="panel split">
+          <div>
+            <h2>Revenue Funnel</h2>
+            <div class="funnel-list">
+              {% for item in funnel %}
+              <div class="funnel-row">
+                <div class="funnel-meta">
+                  <span>{{ item.label }}</span>
+                  <strong>{{ "{:,}".format(item.value|int) }}</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: {{ item.width }}%"></div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <h2>Phase Rates</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>指標</th>
+                  <th>値</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Lead率</td><td>{{ metrics.lead_rate|pct }}</td></tr>
+                <tr><td>MQL率</td><td>{{ metrics.mql_rate|pct }}</td></tr>
+                <tr><td>SQL率</td><td>{{ metrics.sql_rate|pct }}</td></tr>
+                <tr><td>案件化率</td><td>{{ metrics.opportunity_rate|pct }}</td></tr>
+                <tr><td>成約率</td><td>{{ metrics.close_rate|pct }}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Before / After</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>指標</th>
+                <th>Before</th>
+                <th>After</th>
+                <th>改善率</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CVR</td>
+                <td>{{ before_after.cvr.before|pct }}</td>
+                <td>{{ before_after.cvr.after|pct }}</td>
+                <td>{{ before_after.cvr.change|pct }}</td>
+              </tr>
+              <tr>
+                <td>CAC</td>
+                <td>{{ before_after.cac.before|currency }}</td>
+                <td>{{ before_after.cac.after|currency }}</td>
+                <td>{{ before_after.cac.change|pct }}</td>
+              </tr>
+              <tr>
+                <td>LTV</td>
+                <td>{{ before_after.ltv.before|currency }}</td>
+                <td>{{ before_after.ltv.after|currency }}</td>
+                <td>{{ before_after.ltv.change|pct }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
